@@ -16,8 +16,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:sharedUserId="android.uid.system"
     package="com.realmeparts"
-    android:versionCode="1"
-    android:versionName="1.0" >
+    android:versionCode="2"
+    android:versionName="1.2" >
 
     <uses-permission android:name="android.permission.INJECT_EVENTS"
         tools:ignore="ProtectedPermissions" />
@@ -28,6 +28,7 @@
 
     <!-- Required to enable dnd during game mode -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <protected-broadcast android:name="com.android.systemui.doze.pulse" />
 
@@ -65,6 +66,7 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES"/>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
                 <action android:name="com.android.settings.action.IA_SETTINGS" />
             </intent-filter>
             <meta-data
@@ -79,6 +81,13 @@
             </activity>
 
         <activity android:name=".DeviceSettings" />
+
+        <activity
+            android:name=".Camera64Activity"
+            android:label="@string/camera_64mp_title"
+            android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
+            android:exported="true" />
 
         <receiver 
                   android:name="com.realmeparts.Startup"

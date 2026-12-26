@@ -79,6 +79,28 @@
             android:summary="@string/srgb_mode_summary"
             android:title="@string/srgb_mode_title" />
 
+        <ListPreference
+            android:icon="@drawable/srgb_mode_icon"
+            android:key="amoled_color_mode"
+            android:title="@string/amoled_color_mode_title"
+            android:dialogTitle="@string/amoled_color_mode_dialog_title"
+            android:entries="@array/amoled_color_entries"
+            android:entryValues="@array/amoled_color_values"
+            android:defaultValue="0"
+            android:summary="%s" />
+
+        <SwitchPreferenceCompat
+            android:icon="@drawable/ic_hbm"
+            android:key="hdr10_mode"
+            android:title="@string/hdr10_mode_title"
+            android:summary="@string/hdr10_mode_summary" />
+
+        <SwitchPreferenceCompat
+            android:icon="@drawable/ic_doze_aod"
+            android:key="aod_low_brightness"
+            android:title="@string/aod_low_brightness_title"
+            android:summary="@string/aod_low_brightness_summary" />
+
         <SwitchPreferenceCompat
             android:icon="@drawable/game_mode_icon"
             android:key="game"
@@ -100,6 +122,54 @@
                  android:targetPackage="com.realmeparts"
                  android:targetClass="com.realmeparts.doze.DozeSettingsActivity"/>
         </Preference>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory app:allowDividerAbove="true" app:allowDividerBelow="true"
+        android:key="audio"
+        android:title="@string/audio_title">
+
+        <Preference
+            android:key="dolby_atmos"
+            android:icon="@drawable/ic_parts_device"
+            android:title="@string/dolby_title"
+            android:summary="@string/dolby_summary">
+            <intent android:action="android.intent.action.MAIN"
+                 android:targetPackage="org.lunaris.dolby"
+                 android:targetClass="org.lunaris.dolby.ui.DolbyActivity"/>
+        </Preference>
+
+        <ListPreference
+            android:icon="@drawable/ic_parts_device"
+            android:key="haptic_strength"
+            android:title="@string/haptic_strength_title"
+            android:dialogTitle="@string/haptic_strength_dialog_title"
+            android:entries="@array/haptic_strength_entries"
+            android:entryValues="@array/haptic_strength_values"
+            android:defaultValue="0x60"
+            android:summary="%s" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory app:allowDividerAbove="true" app:allowDividerBelow="true"
+        android:key="touch"
+        android:title="@string/touch_title">
+
+        <SwitchPreferenceCompat
+            android:icon="@drawable/game_mode_icon"
+            android:key="edge_touch"
+            android:title="@string/edge_touch_title"
+            android:summary="@string/edge_touch_summary" />
+
+        <ListPreference
+            android:icon="@drawable/ic_info_outline_24dp"
+            android:key="touch_filter"
+            android:title="@string/touch_filter_title"
+            android:dialogTitle="@string/touch_filter_dialog_title"
+            android:entries="@array/touch_filter_entries"
+            android:entryValues="@array/touch_filter_values"
+            android:defaultValue="0"
+            android:summary="%s" />
 
     </PreferenceCategory>
 
@@ -146,5 +216,74 @@
             android:title="@string/fps_info_title"
             android:summary="@string/fps_info_summary"
             android:persistent="true" />
+
+        <Preference
+            android:key="camera_64mp"
+            android:icon="@drawable/ic_parts_device"
+            android:title="@string/camera_64mp_title"
+            android:summary="@string/camera_64mp_summary">
+            <intent android:action="android.intent.action.MAIN"
+                 android:targetPackage="com.realmeparts"
+                 android:targetClass="com.realmeparts.Camera64Activity"/>
+        </Preference>
+    </PreferenceCategory>
+
+    <PreferenceCategory app:allowDividerAbove="true" app:allowDividerBelow="true"
+        android:key="kernel_perf"
+        android:title="@string/kernel_perf_title">
+
+        <ListPreference
+            android:icon="@drawable/game_mode_icon"
+            android:key="perf_profile"
+            android:title="@string/perf_profile_title"
+            android:dialogTitle="@string/perf_profile_dialog_title"
+            android:entries="@array/perf_profile_entries"
+            android:entryValues="@array/perf_profile_values"
+            android:defaultValue="0"
+            android:summary="%s" />
+
+        <ListPreference
+            android:icon="@drawable/fps_info_icon"
+            android:key="gpu_profile"
+            android:title="@string/gpu_profile_title"
+            android:dialogTitle="@string/gpu_profile_dialog_title"
+            android:entries="@array/gpu_profile_entries"
+            android:entryValues="@array/gpu_profile_values"
+            android:defaultValue="turbo"
+            android:summary="%s" />
+
+        <SwitchPreferenceCompat
+            android:icon="@drawable/ic_charging_main"
+            android:key="wl_blocker"
+            android:title="@string/wl_blocker_title"
+            android:summary="@string/wl_blocker_summary"
+            android:defaultValue="true" />
+
+        <ListPreference
+            android:icon="@drawable/ic_info_outline_24dp"
+            android:key="tcp_cc"
+            android:title="@string/tcp_cc_title"
+            android:dialogTitle="@string/tcp_cc_dialog_title"
+            android:entries="@array/tcp_cc_entries"
+            android:entryValues="@array/tcp_cc_values"
+            android:defaultValue="bbr"
+            android:summary="%s" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:allowDividerAbove="true" app:allowDividerBelow="true"
+        android:key="hw_health"
+        android:title="@string/hw_health_title">
+
+        <Preference
+            android:key="hw_battery_status"
+            android:icon="@drawable/ic_charging_main"
+            android:title="@string/hw_battery_status_title"
+            android:summary="@string/hw_unavailable" />
+
+        <Preference
+            android:key="hw_panel_info"
+            android:icon="@drawable/ic_info_outline_24dp"
+            android:title="@string/hw_panel_info_title"
+            android:summary="@string/hw_unavailable" />
     </PreferenceCategory>
 </PreferenceScreen>

@@ -26,11 +26,13 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.Display;
 
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceManager;
 import androidx.preference.SwitchPreferenceCompat;
 import androidx.preference.TwoStatePreference;
+import android.content.pm.PackageManager;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -60,6 +62,34 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
     public static final String KEY_SETTINGS_PREFIX = "device_setting_";
     public static final String TP_LIMIT_ENABLE = "/proc/touchpanel/oplus_tp_limit_enable";
     public static final String TP_DIRECTION = "/proc/touchpanel/oplus_tp_direction";
+    public static final String TP_TOUCH_FILTER = "/proc/touchpanel/touch_filter";
+    public static final String SEED_NODE = "/sys/kernel/oppo_display/seed";
+    public static final String HDR10_NODE = "/sys/kernel/oppo_display/hdr10";
+    public static final String AOD_LIGHT_NODE = "/sys/kernel/oppo_display/aod_light_mode_set";
+    public static final String PANEL_SERIAL_NODE = "/sys/kernel/oppo_display/panel_serial_number";
+    public static final String HAPTIC_GAIN_NODE = "/sys/class/leds/vibrator/gain";
+    public static final String KEY_HAPTIC_STRENGTH = "haptic_strength";
+    public static final String WL_BLOCKER_NODE = "/sys/module/wakeup/parameters/wl_blocker";
+    public static final String WL_BLOCKER_DEFAULT_LIST = "DIAG_WS;qcom_rx_wakelock;wlan_pno_wl;wlan_ipa";
+    public static final String TCP_CC_NODE = "/proc/sys/net/ipv4/tcp_congestion_control";
+    public static final String GPU_MAX_CLK_NODE = "/sys/class/kgsl/kgsl-3d0/max_gpuclk";
+    public static final String GPU_THROTTLE_NODE = "/sys/class/kgsl/kgsl-3d0/throttling";
+    public static final String KEY_CATEGORY_KERNEL_PERF = "kernel_perf";
+    public static final String KEY_PERF_PROFILE = "perf_profile";
+    public static final String KEY_GPU_PROFILE = "gpu_profile";
+    public static final String KEY_WL_BLOCKER = "wl_blocker";
+    public static final String KEY_TCP_CC = "tcp_cc";
+
+    public static final String KEY_AMOLED_COLOR_MODE = "amoled_color_mode";
+    public static final String KEY_HDR10_MODE = "hdr10_mode";
+    public static final String KEY_AOD_LOW_BRIGHTNESS = "aod_low_brightness";
+    public static final String KEY_EDGE_TOUCH = "edge_touch";
+    public static final String KEY_TOUCH_FILTER = "touch_filter";
+    public static final String KEY_DOLBY_ATMOS = "dolby_atmos";
+    public static final String KEY_CATEGORY_AUDIO = "audio";
+    public static final String KEY_CATEGORY_TOUCH = "touch";
+    public static final String KEY_HW_BATTERY = "hw_battery_status";
+    public static final String KEY_HW_PANEL = "hw_panel_info";
     private static final String ProductName = Utils.ProductName();
     private static final String KEY_CATEGORY_CHARGING = "charging";
     private static final String KEY_CATEGORY_GRAPHICS = "graphics";
@@ -86,6 +116,18 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
     private boolean HBM_DeviceMatched;
     private boolean sRGB_DeviceMatched;
     private SecureSettingListPreference mCABC;
+    private ListPreference mAmoledColorMode;
+    private TwoStatePreference mHdr10Switch;
+    private TwoStatePreference mAodLowBrightnessSwitch;
+    private TwoStatePreference mEdgeTouchSwitch;
+    private ListPreference mTouchFilter;
+    private ListPreference mHapticStrength;
+    private ListPreference mPerfProfile;
+    private ListPreference mGpuProfile;
+    private TwoStatePreference mWlBlockerSwitch;
+    private ListPreference mTcpCc;
+    private Preference mHwBatteryPref;
+    private Preference mHwPanelPref;
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -161,6 +203,139 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
         mCABC.setSummary(mCABC.getEntry());
         mCABC.setOnPreferenceChangeListener(this);
 
+        // AMOLED Color Profile (full seed modes 0-4)
+        PreferenceCategory graphicsCat = findPreference(KEY_CATEGORY_GRAPHICS);
+        mAmoledColorMode = findPreference(KEY_AMOLED_COLOR_MODE);
+        if (mAmoledColorMode != null) {
+            if (Utils.fileWritable(SEED_NODE)) {
+                String currentSeed = Utils.getFileValue(SEED_NODE, "0").trim();
+                if (mAmoledColorMode.findIndexOfValue(currentSeed) < 0) {
+                    currentSeed = prefs.getString(KEY_AMOLED_COLOR_MODE, "0");
+                }
+                mAmoledColorMode.setValue(currentSeed);
+                mAmoledColorMode.setSummary(mAmoledColorMode.getEntry());
+                mAmoledColorMode.setOnPreferenceChangeListener(this);
+            } else if (graphicsCat != null) {
+                graphicsCat.removePreference(mAmoledColorMode);
+            }
+        }
+
+        // Hardware HDR10 Mode
+        mHdr10Switch = findPreference(KEY_HDR10_MODE);
+        if (mHdr10Switch != null) {
+            if (Utils.fileWritable(HDR10_NODE)) {
+                mHdr10Switch.setChecked(Utils.getFileValueAsBoolean(HDR10_NODE, false));
+                mHdr10Switch.setOnPreferenceChangeListener(this);
+            } else if (graphicsCat != null) {
+                graphicsCat.removePreference(mHdr10Switch);
+            }
+        }
+
+        // AOD Low-Brightness Mode
+        mAodLowBrightnessSwitch = findPreference(KEY_AOD_LOW_BRIGHTNESS);
+        if (mAodLowBrightnessSwitch != null) {
+            if (Utils.fileWritable(AOD_LIGHT_NODE)) {
+                mAodLowBrightnessSwitch.setChecked(Utils.getFileValueAsBoolean(AOD_LIGHT_NODE, false));
+                mAodLowBrightnessSwitch.setOnPreferenceChangeListener(this);
+            } else if (graphicsCat != null) {
+                graphicsCat.removePreference(mAodLowBrightnessSwitch);
+            }
+        }
+
+        // Dolby Atmos shortcut + AW8697 Haptic Strength
+        PreferenceCategory audioCat = findPreference(KEY_CATEGORY_AUDIO);
+        boolean hasAudioItems = false;
+        if (audioCat != null) {
+            if (!isPackageInstalled("org.lunaris.dolby")) {
+                Preference dolbyPref = findPreference(KEY_DOLBY_ATMOS);
+                if (dolbyPref != null) audioCat.removePreference(dolbyPref);
+            } else {
+                hasAudioItems = true;
+            }
+            mHapticStrength = findPreference(KEY_HAPTIC_STRENGTH);
+            if (mHapticStrength != null) {
+                String val = Utils.getStringProp("persist.jikka.haptic_gain",
+                        prefs.getString(KEY_HAPTIC_STRENGTH, "0x60"));
+                if (mHapticStrength.findIndexOfValue(val) < 0) val = "0x60";
+                mHapticStrength.setValue(val);
+                mHapticStrength.setSummary(mHapticStrength.getEntry());
+                mHapticStrength.setOnPreferenceChangeListener(this);
+                hasAudioItems = true;
+            }
+            if (!hasAudioItems) {
+                getPreferenceScreen().removePreference(audioCat);
+            }
+        }
+
+        // Touchscreen controls (Edge palm rejection & Touch filter)
+        PreferenceCategory touchCat = findPreference(KEY_CATEGORY_TOUCH);
+        boolean hasTouchControls = false;
+        mEdgeTouchSwitch = findPreference(KEY_EDGE_TOUCH);
+        if (mEdgeTouchSwitch != null) {
+            if (Utils.fileWritable(TP_LIMIT_ENABLE)) {
+                mEdgeTouchSwitch.setChecked(Utils.getFileValueAsBoolean(TP_LIMIT_ENABLE, false));
+                mEdgeTouchSwitch.setOnPreferenceChangeListener(this);
+                hasTouchControls = true;
+            } else if (touchCat != null) {
+                touchCat.removePreference(mEdgeTouchSwitch);
+            }
+        }
+        mTouchFilter = findPreference(KEY_TOUCH_FILTER);
+        if (mTouchFilter != null) {
+            if (Utils.fileWritable(TP_TOUCH_FILTER)) {
+                String currentFilter = prefs.getString(KEY_TOUCH_FILTER, "0");
+                mTouchFilter.setValue(currentFilter);
+                mTouchFilter.setSummary(mTouchFilter.getEntry());
+                mTouchFilter.setOnPreferenceChangeListener(this);
+                hasTouchControls = true;
+            } else if (touchCat != null) {
+                touchCat.removePreference(mTouchFilter);
+            }
+        }
+        if (touchCat != null && !hasTouchControls) {
+            getPreferenceScreen().removePreference(touchCat);
+        }
+
+        // JikkaOS Kernel & Performance Controls
+        PreferenceCategory kernelCat = findPreference(KEY_CATEGORY_KERNEL_PERF);
+        mPerfProfile = findPreference(KEY_PERF_PROFILE);
+        if (mPerfProfile != null) {
+            String curPerf = Utils.getStringProp("perf_profile", prefs.getString(KEY_PERF_PROFILE, "0"));
+            if (mPerfProfile.findIndexOfValue(curPerf) < 0) curPerf = "0";
+            mPerfProfile.setValue(curPerf);
+            mPerfProfile.setSummary(mPerfProfile.getEntry());
+            mPerfProfile.setOnPreferenceChangeListener(this);
+        }
+        mGpuProfile = findPreference(KEY_GPU_PROFILE);
+        if (mGpuProfile != null) {
+            String curGpu = Utils.getStringProp("persist.jikka.gpu_profile",
+                    prefs.getString(KEY_GPU_PROFILE, "turbo"));
+            if (mGpuProfile.findIndexOfValue(curGpu) < 0) curGpu = "turbo";
+            mGpuProfile.setValue(curGpu);
+            mGpuProfile.setSummary(mGpuProfile.getEntry());
+            mGpuProfile.setOnPreferenceChangeListener(this);
+        }
+        mWlBlockerSwitch = findPreference(KEY_WL_BLOCKER);
+        if (mWlBlockerSwitch != null) {
+            String wlProp = Utils.getStringProp("persist.jikka.wl_blocker", "1");
+            mWlBlockerSwitch.setChecked(!"0".equals(wlProp));
+            mWlBlockerSwitch.setOnPreferenceChangeListener(this);
+        }
+        mTcpCc = findPreference(KEY_TCP_CC);
+        if (mTcpCc != null) {
+            String curCc = Utils.getStringProp("persist.jikka.tcp_cc",
+                    prefs.getString(KEY_TCP_CC, "bbr"));
+            if (mTcpCc.findIndexOfValue(curCc) < 0) curCc = "bbr";
+            mTcpCc.setValue(curCc);
+            mTcpCc.setSummary(mTcpCc.getEntry());
+            mTcpCc.setOnPreferenceChangeListener(this);
+        }
+
+        // Hardware & Battery Telemetry
+        mHwBatteryPref = findPreference(KEY_HW_BATTERY);
+        mHwPanelPref = findPreference(KEY_HW_PANEL);
+        updateHardwareTelemetry();
+
         // Few checks to enable/disable options when activity is launched
         if ((prefs.getBoolean("refresh_rate_90", false) && prefs.getBoolean("refresh_rate_90Forced", false))) {
             mRefreshRate60.setEnabled(false);
@@ -179,7 +354,17 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        updateHardwareTelemetry();
+    }
+
+    @Override
     public boolean onPreferenceTreeClick(Preference preference) {
+        if (preference == mHwBatteryPref || preference == mHwPanelPref) {
+            updateHardwareTelemetry();
+            return true;
+        }
         if (preference == mRefreshRate90) {
             mRefreshRate60.setChecked(false);
             mRefreshRate90.setChecked(true);
@@ -215,7 +400,145 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
             mCABC.setSummary(mCABC.getEntry());
             Utils.setStringProp(CABC_SYSTEM_PROPERTY, (String) newValue);
         }
+
+        if (preference == mAmoledColorMode) {
+            String val = (String) newValue;
+            mAmoledColorMode.setValue(val);
+            mAmoledColorMode.setSummary(mAmoledColorMode.getEntry());
+            Utils.writeValue(SEED_NODE, val);
+            if (mSRGBModeSwitch != null) {
+                mSRGBModeSwitch.setChecked("1".equals(val));
+            }
+        }
+
+        if (preference == mHdr10Switch) {
+            boolean enabled = (Boolean) newValue;
+            Utils.writeValue(HDR10_NODE, enabled ? "1" : "0");
+        }
+
+        if (preference == mAodLowBrightnessSwitch) {
+            boolean enabled = (Boolean) newValue;
+            Utils.writeValue(AOD_LIGHT_NODE, enabled ? "1" : "0");
+        }
+
+        if (preference == mEdgeTouchSwitch) {
+            boolean enabled = (Boolean) newValue;
+            Utils.writeValue(TP_LIMIT_ENABLE, enabled ? "1" : "0");
+        }
+
+        if (preference == mTouchFilter) {
+            String val = (String) newValue;
+            mTouchFilter.setValue(val);
+            mTouchFilter.setSummary(mTouchFilter.getEntry());
+            Utils.writeValue(TP_TOUCH_FILTER, val);
+        }
+
+        if (preference == mHapticStrength) {
+            String val = (String) newValue;
+            mHapticStrength.setValue(val);
+            mHapticStrength.setSummary(mHapticStrength.getEntry());
+            Utils.setStringProp("persist.jikka.haptic_gain", val);
+        }
+
+        if (preference == mPerfProfile) {
+            String val = (String) newValue;
+            mPerfProfile.setValue(val);
+            mPerfProfile.setSummary(mPerfProfile.getEntry());
+            Utils.setStringProp("perf_profile", val);
+        }
+
+        if (preference == mGpuProfile) {
+            String val = (String) newValue;
+            mGpuProfile.setValue(val);
+            mGpuProfile.setSummary(mGpuProfile.getEntry());
+            Utils.setStringProp("persist.jikka.gpu_profile", val);
+        }
+
+        if (preference == mWlBlockerSwitch) {
+            boolean enabled = (Boolean) newValue;
+            Utils.setStringProp("persist.jikka.wl_blocker", enabled ? "1" : "0");
+        }
+
+        if (preference == mTcpCc) {
+            String val = (String) newValue;
+            mTcpCc.setValue(val);
+            mTcpCc.setSummary(mTcpCc.getEntry());
+            Utils.setStringProp("persist.jikka.tcp_cc", val);
+        }
         return true;
+    }
+
+    public static void applyGpuProfile(String profile) {
+        if ("cool".equals(profile)) {
+            Utils.writeValue(GPU_MAX_CLK_NODE, "585000000");
+            Utils.writeValue(GPU_THROTTLE_NODE, "1");
+        } else if ("gaming".equals(profile)) {
+            Utils.writeValue(GPU_MAX_CLK_NODE, "675000000");
+            Utils.writeValue(GPU_THROTTLE_NODE, "0");
+        } else {
+            Utils.writeValue(GPU_MAX_CLK_NODE, "675000000");
+            Utils.writeValue(GPU_THROTTLE_NODE, "1");
+        }
+    }
+
+    private boolean isPackageInstalled(String pkg) {
+        try {
+            getContext().getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    private void updateHardwareTelemetry() {
+        if (mHwBatteryPref != null) {
+            String tempRaw = Utils.readLine("/sys/class/power_supply/battery/temp");
+            String currRaw = Utils.readLine("/sys/class/power_supply/battery/current_now");
+            String voltRaw = Utils.readLine("/sys/class/power_supply/battery/voltage_now");
+            String cyclesRaw = Utils.readLine("/sys/class/power_supply/battery/cycle_count");
+            StringBuilder sb = new StringBuilder();
+            double volts = 0.0;
+            double amps = 0.0;
+            if (tempRaw != null) {
+                try {
+                    sb.append(String.format("%.1f°C", Integer.parseInt(tempRaw.trim()) / 10.0));
+                } catch (NumberFormatException ignored) {}
+            }
+            if (voltRaw != null) {
+                try {
+                    int v = Integer.parseInt(voltRaw.trim());
+                    if (v > 100000) v /= 1000;
+                    volts = v / 1000.0;
+                    if (sb.length() > 0) sb.append(" • ");
+                    sb.append(String.format("%.2fV", volts));
+                } catch (NumberFormatException ignored) {}
+            }
+            if (currRaw != null) {
+                try {
+                    int c = Integer.parseInt(currRaw.trim());
+                    if (Math.abs(c) > 10000) c /= 1000;
+                    amps = Math.abs(c) / 1000.0;
+                    if (sb.length() > 0) sb.append(" • ");
+                    sb.append(c + " mA");
+                } catch (NumberFormatException ignored) {}
+            }
+            if (volts > 0.0 && amps > 0.0) {
+                sb.append(String.format(" (%.1fW)", volts * amps));
+            }
+            if (cyclesRaw != null) {
+                try {
+                    int cyc = Integer.parseInt(cyclesRaw.trim());
+                    if (sb.length() > 0) sb.append(" • ");
+                    sb.append(cyc + " cycles");
+                } catch (NumberFormatException ignored) {}
+            }
+            mHwBatteryPref.setSummary(sb.length() > 0 ? sb.toString() : getString(R.string.hw_unavailable));
+        }
+        if (mHwPanelPref != null) {
+            String serial = Utils.readLine(PANEL_SERIAL_NODE);
+            mHwPanelPref.setSummary(serial != null && !serial.trim().isEmpty()
+                    ? serial.trim() : getString(R.string.hw_unavailable));
+        }
     }
 
     // Remove Charging Speed preference if cool_down node is unavailable

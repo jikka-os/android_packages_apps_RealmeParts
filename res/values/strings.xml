@@ -18,6 +18,8 @@
 
     <!-- Ambient settings -->
     <string name="ambient_enable">Use ambient display</string>
+    <string name="doze_settings_help_title">Help</string>
+    <string name="doze_settings_help_text">These features use sensor events to trigger Ambient Display when the screen is off.</string>
 
     <!-- CABC -->
     <string name="cabc_title">CABC Mode</string>
@@ -105,5 +107,72 @@
     <!-- Always on Display Double Tap -->
     <string name="aod_dt2w_title">AOD Double Tap</string>
     <string name="aod_dt2w_summary">Wake the screen by double tapping on Always on Display</string>
-    
+
+    <!-- Audio / Dolby Atmos -->
+    <string name="audio_title">Audio</string>
+    <string name="dolby_title">Dolby Atmos</string>
+    <string name="dolby_summary">Configure spatial audio, equalizer, and sound profiles</string>
+
+    <!-- AMOLED Color Profile (seed) -->
+    <string name="amoled_color_mode_title">AMOLED Color Profile</string>
+    <string name="amoled_color_mode_dialog_title">Select AMOLED Color Profile</string>
+    <string name="amoled_color_default">Default (Vivid)</string>
+    <string name="amoled_color_srgb">sRGB</string>
+    <string name="amoled_color_dcip3">DCI-P3</string>
+    <string name="amoled_color_wide">Wide Gamut</string>
+    <string name="amoled_color_natural">Natural</string>
+
+    <!-- Hardware HDR10 & AOD Brightness -->
+    <string name="hdr10_mode_title">Hardware HDR10 Mode</string>
+    <string name="hdr10_mode_summary">Force panel hardware HDR10 color pipeline</string>
+    <string name="aod_low_brightness_title">Dimmed AOD Brightness</string>
+    <string name="aod_low_brightness_summary">Use lower AMOLED brightness for Always-On Display to save power</string>
+
+    <!-- Touchpanel Controls -->
+    <string name="touch_title">Touchscreen</string>
+    <string name="edge_touch_title">Disable Edge Palm Rejection</string>
+    <string name="edge_touch_summary">Allow full edge-to-edge touch input (useful for gaming)</string>
+    <string name="touch_filter_title">Touch Smoothing Filter</string>
+    <string name="touch_filter_dialog_title">Select Touch Filter Level</string>
+    <string name="touch_filter_off">Off (Raw input)</string>
+    <string name="touch_filter_low">Low</string>
+    <string name="touch_filter_medium">Medium</string>
+    <string name="touch_filter_high">High</string>
+
+    <!-- Hardware & Battery Telemetry -->
+    <string name="hw_health_title">Hardware &amp; Battery Info</string>
+    <string name="hw_battery_status_title">Battery Telemetry</string>
+    <string name="hw_panel_info_title">AMOLED Panel Serial</string>
+    <string name="hw_unavailable">Unavailable</string>
+
+    <!-- 64MP QCFA Hardware Camera -->
+    <string name="camera_64mp_title">64MP Pro Capture</string>
+    <string name="camera_64mp_summary">Capture full 9280×6944 hardware QCFA remosaic photos</string>
+
+    <!-- AW8697 LRA Haptic Strength -->
+    <string name="haptic_strength_title">Haptic Vibration Strength</string>
+    <string name="haptic_strength_dialog_title">Select Haptic Strength</string>
+    <string name="haptic_strength_light">Light</string>
+    <string name="haptic_strength_balanced">Balanced (Default)</string>
+    <string name="haptic_strength_strong">Strong</string>
+    <string name="haptic_strength_max">Maximum</string>
+
+    <!-- JikkaOS Kernel & Performance Controls -->
+    <string name="kernel_perf_title">Kernel &amp; Performance</string>
+    <string name="perf_profile_title">System Performance Profile</string>
+    <string name="perf_profile_dialog_title">Select Performance Profile</string>
+    <string name="perf_profile_balanced">Balanced (Default)</string>
+    <string name="perf_profile_gaming">Gaming (High Performance)</string>
+    <string name="gpu_profile_title">Adreno 640 GPU Profile</string>
+    <string name="gpu_profile_dialog_title">Select GPU Profile (Undervolted)</string>
+    <string name="gpu_profile_cool">Cool / Battery (585 MHz UV)</string>
+    <string name="gpu_profile_turbo">Balanced Turbo (675 MHz UV)</string>
+    <string name="gpu_profile_gaming">Max Gaming (675 MHz UV, No Throttle)</string>
+    <string name="wl_blocker_title">Standby Wakelock Blocker</string>
+    <string name="wl_blocker_summary">Block noisy diagnostic wakelocks (DIAG_WS, Wi-Fi PNO) to improve deep sleep</string>
+    <string name="tcp_cc_title">TCP Congestion Control</string>
+    <string name="tcp_cc_dialog_title">Select TCP Algorithm</string>
+    <string name="tcp_cc_bbr">Google BBR (Default)</string>
+    <string name="tcp_cc_cubic">CUBIC</string>
+
 </resources>
